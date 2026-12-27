@@ -1,7 +1,7 @@
 {
   "name": "portcall",
   "type": "module",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "packageManager": "pnpm@12.31.0",
   "description": "Run your local dev servers in the background, on fixed ports, with logs your coding agents can read",
   "author": "Joris Gallot",
