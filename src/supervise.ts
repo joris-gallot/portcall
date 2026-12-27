@@ -15,6 +15,36 @@ export interface SuperviseSpec {
   log: string
 }
 
+/**
+ * Variables whose only job is to tell a program that a coding agent runs it. A service runs
+ * under portcall, detached, not under the agent that started it: seeing them, Astro's dev
+ * server backgrounds itself and exits, which reads as a crash.
+ */
+export const AGENT_ENV = [
+  'AGENT',
+  'AI_AGENT',
+  'AMP_CURRENT_THREAD_ID',
+  'ANTIGRAVITY_AGENT',
+  'AUGMENT_AGENT',
+  'CLAUDECODE',
+  'CLAUDE_CODE_ENTRYPOINT',
+  'CODEX_THREAD_ID',
+  'CRUSH',
+  'CURSOR_AGENT',
+  'GEMINI_CLI',
+  'OPENCODE',
+  'PI_CODING_AGENT',
+  'QWEN_CODE',
+]
+
+/** The service's environment: portcall's own without the agent markers, then the service's `env`, which wins. */
+export function serviceEnv(inherited: NodeJS.ProcessEnv, env: Record<string, string>): NodeJS.ProcessEnv {
+  const base = { ...inherited }
+  for (const name of AGENT_ENV)
+    delete base[name]
+  return { ...base, ...env }
+}
+
 const KILL_AFTER_MS = 5000
 const CLOSE_GRACE_MS = 3000
 
@@ -44,7 +74,7 @@ export function supervise(spec: SuperviseSpec): void {
   write('portcall', `$ ${spec.command}`)
   const child = spawn('/bin/sh', ['-c', spec.command], {
     cwd: spec.cwd,
-    env: { ...process.env, ...spec.env },
+    env: serviceEnv(process.env, spec.env),
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   })

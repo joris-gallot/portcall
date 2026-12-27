@@ -41,6 +41,7 @@ Node 20.19+, macOS or Linux.
 ```
 
 - Each command runs with `PORT` set to its service's port. `env` takes `{port}` and `{ports.<service>}`.
+- Services don't inherit the variables that announce a coding agent (`CLAUDECODE`, `AI_AGENT`...): they run under portcall, not under the agent, and some servers change behavior when they see one (Astro's dev server backgrounds itself and exits).
 - A service without `command` is external (a database in Docker, a tunnel...): portcall only checks that its port answers.
 - `cwd` runs a command in a subfolder; `readyTimeout` (seconds, default 60) bounds how long `up` waits for the port.
 - `"worktrees": true` lets each git worktree run its own servers at the same time (see below).

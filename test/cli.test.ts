@@ -16,6 +16,7 @@ const SERVER = `
 import { createServer } from 'node:http'
 const port = Number(process.env.PORT)
 console.log('booting on ' + port + ' with ' + process.env.GREETING)
+console.log('agent: ' + (process.env.CLAUDECODE ?? process.env.AI_AGENT ?? 'none'))
 createServer((req, res) => {
   if (req.url === '/boom') {
     console.error('Error: boom from handler')
@@ -44,7 +45,8 @@ let stray: number
 function run(...args: string[]): { code: number, out: any, text: string } {
   const result = spawnSync(process.execPath, [CLI, ...args], {
     cwd: root,
-    env: { ...process.env, PORTCALL_HOME: home },
+    // As when an agent runs portcall: its services must not see it.
+    env: { ...process.env, PORTCALL_HOME: home, CLAUDECODE: '1', AI_AGENT: 'test' },
     encoding: 'utf8',
     timeout: 30_000,
   })
@@ -100,6 +102,7 @@ describe('portcall', () => {
 
     const logs = run('logs', 'api', '--json').out
     expect(logs.lines.map((l: any) => l.text)).toContain(`booting on ${ports.api} with hello-${ports.api}`)
+    expect(logs.lines.map((l: any) => l.text)).toContain('agent: none')
   })
 
   it('does not start a running service twice', () => {
